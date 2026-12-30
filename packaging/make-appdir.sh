@@ -33,7 +33,7 @@ find $A/$L -maxdepth 1 -name '*.so*' -exec strip --strip-unneeded {} + 2>/dev/nu
 
 install -m755 /src/packaging/AppRun $A/AppRun
 cp /src/data/$ID.desktop $A/; cp /src/data/$ID.desktop $A/usr/share/applications/
-cp /src/data/$ID.svg $A/; cp /src/data/$ID.svg $A/usr/share/icons/hicolor/scalable/apps/; ln -s $ID.svg $A/.DirIcon
+cp /src/uphabits/assets/$ID.svg $A/; cp /src/uphabits/assets/$ID.svg $A/usr/share/icons/hicolor/scalable/apps/; ln -s $ID.svg $A/.DirIcon
 desktop-file-validate $A/$ID.desktop
 OUT=/out/uphabits-$VERSION-x86_64.AppImage
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 /opt/appimagetool --no-appstream --runtime-file /opt/runtime $A "$OUT"

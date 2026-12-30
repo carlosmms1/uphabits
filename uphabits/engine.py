@@ -15,6 +15,7 @@ from .store import Store
 SNOOZE = timedelta(minutes=5)
 MAX_SNOOZES = 2
 PRESENT_IDLE = 60  # seconds without input until we stop opening questions
+STILL_HERE = 300  # seconds without input that still count as sitting
 GAP = 60  # seconds between ticks that mean the computer was asleep
 LATE = timedelta(minutes=10)
 SEEN_EVERY = timedelta(seconds=30)
@@ -170,7 +171,7 @@ class Engine:
         for h in self._enabled(Kind.INTERVAL):
             if away >= h.minutes * 60:
                 self._use[h.id] = _Use()
-            elif not self._locked and gap <= GAP:
+            elif not self._locked and gap <= GAP and self._idle < STILL_HERE:
                 self._used(h.id).seconds += gap
 
     def _drop_stale_plans(self, now: datetime) -> None:

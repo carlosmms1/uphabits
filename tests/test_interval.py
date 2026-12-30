@@ -49,6 +49,18 @@ class Interval(EngineCase):
         self.run_to(at(9, 50))
         self.assertScreen(BreakDue)
 
+    def test_long_breaks_do_not_count_absence_as_use(self):
+        h = self.store.habits()[0]
+        h.minutes = 20
+        self.store.save_habit(h)
+        self.engine.reload(at(8))
+        self.jump(at(9))
+        self.run_to(at(9, 40))
+        self.run_to(at(9, 50), idle=600)
+        self.assertNoScreen()
+        self.run_to(at(10))
+        self.assertScreen(BreakDue)
+
     def test_leaving_by_yourself_dismisses_the_call(self):
         self.jump(at(9))
         self.run_to(at(9, 50))
