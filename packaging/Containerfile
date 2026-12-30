@@ -1,0 +1,12 @@
+# Oldest base that still ships GTK 4.14 and libadwaita 1.5.
+FROM docker.io/library/ubuntu:24.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    python3 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 librsvg2-common adwaita-icon-theme \
+    gsettings-desktop-schemas libglib2.0-bin libgdk-pixbuf2.0-bin desktop-file-utils \
+    curl ca-certificates file squashfs-tools binutils \
+ && rm -rf /var/lib/apt/lists/*
+ARG TOOL=https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+ARG RUNTIME=https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+COPY tools.sha256 /opt/tools.sha256
+RUN cd /opt && curl -fsSL -o appimagetool "$TOOL" && curl -fsSL -o runtime "$RUNTIME" \
+ && { [ ! -s tools.sha256 ] || sha256sum -c tools.sha256; } && chmod +x appimagetool

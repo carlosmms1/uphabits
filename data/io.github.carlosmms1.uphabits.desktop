@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=uphabits
+Comment=Lembretes em tela cheia para construir hábitos
+Exec=uphabits
+Icon=io.github.carlosmms1.uphabits
+Categories=Utility;GTK;
+Keywords=hábito;estudo;lembrete;foco;pausa;
+Terminal=false
+StartupNotify=true
+StartupWMClass=io.github.carlosmms1.uphabits
