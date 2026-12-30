@@ -16,17 +16,21 @@ fi
 probe() { gdbus call --session -d uphabits.Probe -o /probe -m uphabits.Probe."$1" "${@:2}"; }
 state() { probe State | sed -E "s/^\('//; s/',\)$//"; }
 focus() { state | python3 -c 'import json,sys; print(json.load(sys.stdin)["focus"])'; }
+focus_monitor() { state | python3 -c 'import json,sys; print(json.load(sys.stdin)["monitor"])'; }
 shot() { probe Shot "$OUT/$1.png" >/dev/null; }
-click() { probe Click "$1" "$2" >/dev/null; }
+click() { probe Click "$1" "$2" >/dev/null; sleep .2; }
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: expected '$2', got '$3'"; FAILED=1; fi; }
 FAILED=0
 gsettings set org.gnome.shell enabled-extensions "['probe@uphabits']"
 gsettings set org.gnome.shell welcome-dialog-last-shown-version 99
 gsettings set org.gnome.desktop.interface color-scheme "${SCHEME:-default}"
+gsettings set org.gnome.desktop.interface enable-animations false
 gnome-shell --headless --wayland-display=wl-uph --virtual-monitor 1920x1080 --virtual-monitor 1280x800 >"$OUT/shell.log" 2>&1 & SHELL_PID=$!
 for _ in $(seq 60); do probe State >/dev/null 2>&1 && break; sleep .5; done
 export WAYLAND_DISPLAY=wl-uph GTK_A11Y=none; unset DISPLAY
-sleep 2; probe HideOverview >/dev/null; sleep 1
+sleep 3
+for _ in $(seq 10); do probe HideOverview >/dev/null; sleep 1; state | grep -q '"overview":false' && break; done
+for _ in 1 2 3; do click 1900 1000; sleep .3; done  # the virtual mouse loses its first clicks
 . "$SCN"
 kill -0 $SHELL_PID 2>/dev/null || { echo "FAIL gnome-shell died"; FAILED=1; }
 kill $(jobs -p) 2>/dev/null; wait 2>/dev/null

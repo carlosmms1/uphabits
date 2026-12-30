@@ -14,6 +14,7 @@ from .backoff import next_delay
 
 CHECK_MS = 500
 GUARD_MS = 1000
+MAIN_DELAY_MS = 250
 
 
 class Overlay:
@@ -33,16 +34,20 @@ class Overlay:
     def visible(self) -> bool:
         return self._build is not None
 
-    def show(self, key: Hashable, build: Callable[[bool], Gtk.Widget]) -> None:
+    def show(self, key: Hashable, build: Callable[[bool], Gtk.Widget]) -> bool:
+        """Returns whether this is a different screen from the one already up."""
         if self.visible and key == self._key:
-            return
+            return False
         self._key, self._build = key, build
         self._unfocused, self._failures = 0.0, 0
         self._rebuild()
         if not self._timer:
             self._timer = GLib.timeout_add(CHECK_MS, self._check_focus)
+        return True
 
     def hide(self) -> None:
+        if not self.visible:
+            return
         self._key = self._build = None
         if self._timer:
             GLib.source_remove(self._timer)
@@ -56,7 +61,7 @@ class Overlay:
             GLib.idle_add(self._rebuild)
 
     def _check_focus(self) -> bool:
-        if any(w.is_active() for w in self._windows):
+        if any(_focused(w) for w in self._windows):
             self._unfocused, self._failures = 0.0, 0
             return GLib.SOURCE_CONTINUE
         self._unfocused += CHECK_MS / 1000
@@ -73,11 +78,24 @@ class Overlay:
         monitors = [self._monitors.get_item(i) for i in range(self._monitors.get_n_items())]
         wanted = self._primary()
         main = next((m for m in monitors if m.get_connector() == wanted), monitors[0] if monitors else None)
-        # The main monitor goes last so that it ends up with the keyboard.
-        for monitor in sorted(monitors, key=lambda m: m is main):
-            self._windows.append(self._open(monitor, monitor is main))
-        for window in old:
-            window.destroy()
+        others = [m for m in monitors if m is not main]
+        for monitor in others:
+            self._windows.append(self._open(monitor, False))
+        # GNOME focuses the newest window. Opened together, any of them could
+        # end up with the keyboard, so the one with the answers comes later.
+        windows = self._windows
+
+        def open_main() -> bool:
+            if windows is self._windows and self.visible and main:
+                windows.append(self._open(main, True))
+            for window in old:
+                window.destroy()
+            return GLib.SOURCE_REMOVE
+
+        if others:
+            GLib.timeout_add(MAIN_DELAY_MS, open_main)
+        else:
+            open_main()
         return GLib.SOURCE_REMOVE
 
     def _open(self, monitor: Gdk.Monitor, main: bool) -> Gtk.Window:
@@ -89,6 +107,12 @@ class Overlay:
         window.fullscreen_on_monitor(monitor)
         window.present()
         return window
+
+
+def _focused(window: Gtk.Window) -> bool:
+    """What the compositor says. Gtk's is_active() also needs a keyboard plugged in."""
+    surface = window.get_surface()
+    return surface is not None and bool(surface.get_state() & Gdk.ToplevelState.FOCUSED)
 
 
 def _ignore_input(window: Gtk.Window, ms: int) -> None:

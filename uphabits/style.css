@@ -1,0 +1,32 @@
+/* Fullscreen reminder: always the same dark blue, whatever the system theme. */
+.overlay { background: #10263b; color: #f3efe4; }
+.overlay .eyebrow { font-size: 20px; font-weight: 600; color: #a9d3b9; }
+.overlay .headline { font-size: 54px; font-weight: 800; letter-spacing: -0.5px; }
+.overlay .detail { font-size: 21px; color: #c9d3da; }
+.overlay .clock { font-size: 110px; font-weight: 800; font-feature-settings: "tnum"; }
+.overlay .problem { font-size: 18px; font-weight: 600; color: #ffb4a2; }
+
+.overlay button { font-size: 20px; font-weight: 600; padding: 14px 28px; border-radius: 14px;
+  background: #1f3d59; color: #f3efe4; box-shadow: none; }
+.overlay button:hover { background: #2a4f72; }
+.overlay button.main { background: #ffd27a; color: #10263b; }
+.overlay button.main:hover { background: #ffdf9f; }
+.overlay button.quiet { background: transparent; color: #c9d3da; font-size: 18px; font-weight: 500; }
+.overlay button.quiet:hover { background: #1f3d59; color: #f3efe4; }
+.overlay button:focus-visible, .overlay entry:focus-within { outline: 3px solid #a9d3b9; outline-offset: 2px; }
+.overlay entry { font-size: 20px; padding: 10px 16px; border-radius: 14px; min-height: 34px;
+  background: #0a1a29; color: #f3efe4; caret-color: #ffd27a; }
+.overlay entry placeholder { color: #8fa3b3; }
+
+.dot { min-width: 20px; min-height: 20px; border-radius: 99px; border: 2px solid #6c8397; }
+.dot.done { background: #a9d3b9; border-color: #a9d3b9; }
+
+/* History */
+.day { min-width: 18px; min-height: 18px; border-radius: 5px; background: alpha(currentColor, 0.09); }
+.day.off { background: none; border: 1px solid alpha(currentColor, 0.10); min-width: 16px; min-height: 16px; }
+.day.future { background: none; }
+.day.some { background: alpha(#3f9e7c, 0.42); }
+.day.met { background: #3f9e7c; }
+.day.today { outline: 2px solid alpha(currentColor, 0.45); outline-offset: 1px; }
+.weekday { padding: 0; min-width: 36px; min-height: 36px; border-radius: 18px; }
+.weekday:checked { background: @accent_bg_color; color: @accent_fg_color; }

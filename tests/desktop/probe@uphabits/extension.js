@@ -25,17 +25,21 @@ export default class {
   HideOverview() { Main.overview.hide(); }
   State() {
     const w = global.get_window_actors().map(a => a.meta_window);
-    return JSON.stringify({overview: Main.overview.visible, focus: global.display.focus_window?.title ?? null,
+    return JSON.stringify({overview: Main.overview.visible, focus: global.display.focus_window?.title ?? null, monitor: global.display.focus_window?.get_monitor() ?? null,
       bottom_to_top: w.map(x => `${x.title}|or=${x.is_override_redirect()}|above=${x.is_above()}|fs=${x.is_fullscreen()}|mon=${x.get_monitor()}|attn=${x.demands_attention}|ut=${x.get_user_time()}`)});
   }
   Click(x, y) {
     const t = GLib.get_monotonic_time();
     this._p.notify_absolute_motion(t, x, y);
-    this._p.notify_button(t + 1000, 1, Clutter.ButtonState.PRESSED);
-    this._p.notify_button(t + 60000, 1, Clutter.ButtonState.RELEASED);
+    // The window under the pointer is only known after the move is handled.
+    for (const [delay, state] of [[80, Clutter.ButtonState.PRESSED], [140, Clutter.ButtonState.RELEASED]])
+      GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
+        this._p.notify_button(GLib.get_monotonic_time(), 1, state);
+        return GLib.SOURCE_REMOVE;
+      });
   }
   ActivateOther(title) {
-    for (const a of global.get_window_actors()) if (a.meta_window.title === title) a.meta_window.activate(global.get_current_time());
+    for (const a of global.get_window_actors()) if (a.meta_window.title === title) Main.activateWindow(a.meta_window);
   }
   ShotAsync([path], inv) {
     const s = Gio.File.new_for_path(path).replace(null, false, 0, null);
