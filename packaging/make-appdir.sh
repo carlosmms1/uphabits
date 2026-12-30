@@ -20,6 +20,13 @@ cp /$L/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-svg.so $A/$L/gdk-pixbuf/
 cp /usr/share/glib-2.0/schemas/*.xml $A/usr/share/glib-2.0/schemas/ && glib-compile-schemas $A/usr/share/glib-2.0/schemas
 mkdir -p $A/usr/share/icons/Adwaita && cp -r /usr/share/icons/Adwaita/{index.theme,symbolic} $A/usr/share/icons/Adwaita/
 
+# Our fontconfig cannot read newer hosts' rules, so it brings its own. The
+# fonts themselves still come from the host.
+mkdir -p $A/etc && cp -rL /etc/fonts $A/etc/
+sed -i 's|>conf.d</include>|>@FONTS@/conf.d</include>|' $A/etc/fonts/fonts.conf && grep -q @FONTS@ $A/etc/fonts/fonts.conf
+# Reads the person's own GNOME settings: font, text size, animations.
+cp /$L/gio/modules/libdconfsettings.so $A/$L/gio/modules/
+
 # Libraries: everything we need except glibc and whatever the host's graphics
 # driver also loads, because a bundled older copy would break the driver.
 SKIP='^(ld-linux.*|lib(c|m|dl|rt|pthread|resolv|util|nsl)\.so.*|lib(GL|EGL|GLX|GLdispatch|OpenGL|gbm|drm|glapi)\.so.*|libwayland-(client|egl|server)\.so.*|lib(X11|xcb|X11-xcb)\.so.*|lib(stdc\+\+|gcc_s|z|expat)\.so.*)$'
@@ -30,6 +37,12 @@ sort -u /tmp/libs | while read -r f; do
   n=$(basename "$f"); [[ $n =~ $SKIP ]] || cp -Ln "$f" $A/$L/
 done
 find $A/$L -maxdepth 1 -name '*.so*' -exec strip --strip-unneeded {} + 2>/dev/null || true
+
+# fontconfig also lists a hardcoded host folder it never applies, and complains
+# about every newer file in it. Point that at nothing; the length must not change.
+FC=$A/$L/libfontconfig.so.1
+grep -qa '/usr/share/fontconfig/conf.avail' $FC
+sed -i 's|/usr/share/fontconfig/conf.avail|/nonexistent/fontconf/conf.avail|g' $FC
 
 install -m755 /src/packaging/AppRun $A/AppRun
 cp /src/data/$ID.desktop $A/; cp /src/data/$ID.desktop $A/usr/share/applications/

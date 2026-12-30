@@ -1,0 +1,21 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  appimage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Conferir a versão
+        run: test "$GITHUB_REF_NAME" = "v$(python3 -c 'import uphabits; print(uphabits.__version__)')"
+      - name: Testes
+        run: python3 -m unittest discover -s tests -t . -v
+      - name: AppImage
+        run: packaging/build.sh
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.AppImage dist/*.sha256 --title "uphabits $GITHUB_REF_NAME" --generate-notes

@@ -4,10 +4,12 @@ LIB="$HERE/usr/lib/x86_64-linux-gnu"
 export LD_LIBRARY_PATH="$LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PYTHONHOME="$HERE/usr" PYTHONPATH="$HERE/usr/share/uphabits" PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
 export GI_TYPELIB_PATH="$LIB/girepository-1.0"
-export GSETTINGS_SCHEMA_DIR="$HERE/usr/share/glib-2.0/schemas"
 export GIO_MODULE_DIR="$LIB/gio/modules"
+# Ours goes last: the host's settings, icons and themes win when they exist.
 export XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:$HERE/usr/share"
-# The loader list needs absolute paths, and the mount point changes every run.
-export GDK_PIXBUF_MODULE_FILE="${XDG_RUNTIME_DIR:-/tmp}/uphabits-loaders.cache"
+# These two need absolute paths, and the mount point changes on every run.
+RUN="${XDG_RUNTIME_DIR:-$HOME/.cache}"
+export GDK_PIXBUF_MODULE_FILE="$RUN/uphabits-loaders.cache" FONTCONFIG_FILE="$RUN/uphabits-fonts.conf"
 sed "s|@LIB@|$LIB|g" "$LIB/gdk-pixbuf-loaders.cache" > "$GDK_PIXBUF_MODULE_FILE"
+sed "s|@FONTS@|$HERE/etc/fonts|" "$HERE/etc/fonts/fonts.conf" > "$FONTCONFIG_FILE"
 exec "$HERE/usr/bin/python3" -m uphabits "$@"

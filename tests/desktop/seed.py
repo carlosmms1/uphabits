@@ -21,6 +21,11 @@ elif scenario == "warn":
 elif scenario == "ending":
     start = now - timedelta(minutes=60) + timedelta(seconds=6)
     store.save_block(Block(goal.id, start, start + timedelta(hours=1), now + timedelta(seconds=5)))
+elif scenario == "recover":
+    store.save_block(Block(goal.id, now - timedelta(hours=3), now - timedelta(hours=2), now - timedelta(hours=2, minutes=40)))
+elif scenario == "break":
+    store.save_day(Day(goal.id, today, skipped="Outro"))
+    store.save_habit(Habit(Kind.INTERVAL, "Levantar da cadeira", minutes=5, every=0, **all_day))
 elif scenario == "history":
     store.save_habit(Habit(Kind.INTERVAL, "Levantar da cadeira", minutes=5, every=50, **all_day))
     store.save_day(Day(goal.id, today, scheduled=now + timedelta(hours=1)))
