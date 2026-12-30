@@ -24,7 +24,7 @@ chmod +x uphabits-*.AppImage
 
 Na primeira abertura, ele se adiciona ao menu de aplicativos e passa a iniciar com o computador. Se você mover o arquivo, abra-o de novo uma vez para atualizar os atalhos. O início automático pode ser desligado no menu.
 
-Requisitos: Linux x86_64 com Wayland ou X11 e glibc 2.39 ou mais recente (Fedora 40, Ubuntu 24.04 e posteriores). Testado no GNOME. Em outros ambientes, a tela cheia pode não passar à frente dos outros apps, e a pausa por intervalo conta tempo corrido em vez de uso.
+Requisitos: Linux x86_64 com glibc 2.39 ou mais recente (Fedora 40, Ubuntu 24.04 e posteriores). Testado no GNOME 51 com Wayland. Em outros ambientes, a tela cheia pode não passar à frente dos outros apps, e a pausa por intervalo conta tempo corrido em vez de uso.
 
 Os dados ficam em `~/.local/share/uphabits/`.
 
