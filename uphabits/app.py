@@ -1,6 +1,7 @@
 import os
 import signal
 import sys
+import traceback
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -91,7 +92,13 @@ class App(Adw.Application):
         return result
 
     def _tick(self) -> bool:
-        now = self.now()
+        try:
+            self._step(self.now())
+        except Exception:  # a full disk now must not cost every later reminder
+            traceback.print_exc()
+        return GLib.SOURCE_CONTINUE
+
+    def _step(self, now: datetime) -> None:
         self._ticks += 1
         if self._ticks % POLL_EVERY == 0:
             self.activity.poll()
@@ -100,7 +107,6 @@ class App(Adw.Application):
             self.notifier.send(n.habit.id, f"Em {when}: {n.habit.name}, bloco {n.number} de {n.habit.blocks}",
                                "Hora de se preparar.")
         self.sync(now)
-        return GLib.SOURCE_CONTINUE
 
     def sync(self, now: datetime) -> None:
         for habit_id in self.notifier.pending:

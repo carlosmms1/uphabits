@@ -3,11 +3,7 @@ DB="$XDG_DATA_HOME/uphabits/uphabits.db"
 sql() { python3 -c 'import sqlite3,sys; print(*(r[0] for r in sqlite3.connect(sys.argv[1]).execute(sys.argv[2])))' "$DB" "$1"; }
 $APP >"$OUT/app.log" 2>&1 & A=$!
 sleep 3
-quiet=0  # GNOME opens the overview at startup, at its own pace
-for _ in $(seq 15); do
-  if state | grep -q '"overview":false'; then quiet=$((quiet + 1)); else quiet=0; probe ActivateOther uphabits >/dev/null; fi
-  [ $quiet = 4 ] && break; sleep 1
-done
+leave_overview uphabits
 click 960 450; sleep 1; shot welcome
 click 958 683; sleep 2; shot editor
 click 1144 239; sleep 3; shot first-question

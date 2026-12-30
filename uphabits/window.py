@@ -212,7 +212,11 @@ def _count(n: int, one: str, many: str) -> str:
 
 
 def _row(title: str, subtitle: str) -> Adw.ActionRow:
-    return Adw.ActionRow(use_markup=False, title=title, subtitle=subtitle, title_lines=1, subtitle_lines=2)
+    row = Adw.ActionRow(title_lines=1, subtitle_lines=2)
+    row.set_use_markup(False)  # before the texts, or a "&" in a name breaks them
+    row.set_title(title)
+    row.set_subtitle(subtitle)
+    return row
 
 
 def _button(label: str, clicked, style: str | None = None) -> Gtk.Button:

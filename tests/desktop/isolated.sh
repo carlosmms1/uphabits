@@ -19,6 +19,13 @@ focus() { state | python3 -c 'import json,sys; print(json.load(sys.stdin)["focus
 focus_monitor() { state | python3 -c 'import json,sys; print(json.load(sys.stdin)["monitor"])'; }
 shot() { probe Shot "$OUT/$1.png" >/dev/null; }
 click() { probe Click "$1" "$2" >/dev/null; sleep .2; }
+leave_overview() { # GNOME opens the overview at startup, at its own pace
+  local quiet=0
+  for _ in $(seq 15); do
+    if state | grep -q '"overview":false'; then quiet=$((quiet + 1)); else quiet=0; probe ActivateOther "$1" >/dev/null; fi
+    [ $quiet = 4 ] && break; sleep 1
+  done
+}
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: expected '$2', got '$3'"; FAILED=1; fi; }
 FAILED=0
 gsettings set org.gnome.shell enabled-extensions "['probe@uphabits']"
